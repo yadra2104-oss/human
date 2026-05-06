@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📘 Інструкція: Електронний журнал HUMAN (Оновлена)</title>
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-light: #475569;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 30px; }
+    header h1 { font-size: 1.8rem; color: var(--primary-dark); margin-bottom: 6px; }
+    header p { color: var(--text-light); }
+
+    .steps { display: flex; justify-content: space-between; margin-bottom: 30px; position: relative; }
+    .steps::before { content: ''; position: absolute; top: 15px; left: 0; right: 0; height: 3px; background: var(--border); z-index: 1; }
+    .step { background: var(--card); border: 2px solid var(--border); padding: 8px 12px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; z-index: 2; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 6px; }
+    .step.active { border-color: var(--primary); color: var(--primary); background: #e0f2fe; }
+    .step.completed { border-color: var(--success); color: var(--success); background: #f0fdf4; }
+    .step::after { content: attr(data-num); width: 22px; height: 22px; background: var(--border); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+    .step.active::after { background: var(--primary); }
+    .step.completed::after { background: var(--success); }
+
+    .card { background: var(--card); border-radius: var(--radius); padding: 28px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid var(--border); display: none; animation: fadeIn 0.3s ease; }
+    .card.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    h2 { font-size: 1.4rem; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+    h2 span { font-size: 0.9rem; background: #e0f2fe; color: var(--primary-dark); padding: 3px 8px; border-radius: 6px; }
+
+    .form-group { margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    select, input[type="text"], input[type="number"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; transition: 0.2s; background: #fff; }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14,165,233,0.15); }
+
+    button { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+    button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    button.secondary { background: var(--text-light); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-row { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; color: var(--text-light); }
+    .tag { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+    .tag.required { background: #dcfce7; color: #166534; }
+    .tag.optional { background: #fef3c7; color: #92400e; }
+
+    .note { background: #eff6ff; border-left: 4px solid var(--primary); padding: 12px; margin: 15px 0; border-radius: 0 8px 8px 0; font-size: 0.95rem; color: #1e40af; }
+    .warning { background: #fef3c7; border-left: 4px solid var(--warning); padding: 12px; margin: 15px 0; border-radius: 0 8px 8px 0; font-size: 0.95rem; color: #92400e; }
+    .success { background: #f0fdf4; border-left: 4px solid var(--success); padding: 12px; margin: 15px 0; border-radius: 0 8px 8px 0; font-size: 0.95rem; color: #166534; }
+
+    .topic-list { list-style: none; margin-top: 10px; max-height: 200px; overflow-y: auto; }
+    .topic-item { padding: 10px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .topic-item span { font-family: monospace; background: #fff; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border); font-size: 0.95rem; }
+    .del-btn { background: var(--danger); padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; }
+
+    .checklist { list-style: none; }
+    .checklist li { padding: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+    .checklist input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .checklist label { cursor: pointer; flex: 1; }
+
+    @media print {
+      .steps, .btn-row, .no-print { display: none; }
+      .card { display: block !important; box-shadow: none; border: 1px solid #ccc; margin-bottom: 10px; page-break-inside: avoid; }
+      body { background: #fff; }
+    }
+    @media (max-width: 600px) {
+      .steps { flex-direction: column; gap: 10px; }
+      .steps::before { display: none; }
+      .btn-row { flex-direction: column; }
+      button { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📘 Майстер налаштування журналу HUMAN</h1>
+      <p>Інтерактивний помічник: колонки, форматування тем, експорт у PDF</p>
+    </header>
+
+    <nav class="steps">
+      <div class="step active" data-step="1" onclick="goToStep(1)">1. Тип дисципліни</div>
+      <div class="step" data-step="2" onclick="goToStep(2)">2. Колонки</div>
+      <div class="step" data-step="3" onclick="goToStep(3)">3. Теми занять</div>
+      <div class="step" data-step="4" onclick="goToStep(4)">4. PDF Експорт</div>
+    </nav>
+
+    <!-- STEP 1 -->
+    <section class="card active" id="step1">
+      <h2>1. Вибір типу дисципліни <span>Обов'язково</span></h2>
+      <div class="form-group">
+        <label for="subjectType">Оберіть цикл дисципліни:</label>
+        <select id="subjectType">
+          <option value="">-- Оберіть тип --</option>
+          <option value="general">Загальноосвітній предмет</option>
+          <option value="profile">Профільна / Спеціальна дисципліна</option>
+        </select>
+      </div>
+      <div class="form-group" id="controlGroup" style="display:none;">
+        <label for="controlType">Форма підсумкового контролю:</label>
+        <select id="controlType">
+          <option value="">-- Оберіть форму --</option>
+          <option value="zaklik">Залік</option>
+          <option value="dif">Диференційований залік</option>
+          <option value="exam">Іспит</option>
+          <option value="practice">Навчальна / Виробнича практика</option>
+        </select>
+      </div>
+      <div class="note" id="typeNote" style="display:none;"></div>
+      <div class="btn-row">
+        <button id="next1" disabled onclick="goToStep(2)">Налаштувати колонки →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="card" id="step2">
+      <h2>2. Структура підсумкових колонок <span>Автоматично</span></h2>
+      <p style="margin-bottom:15px; color:var(--text-light);">Система генерує колонки згідно з вашими налаштуваннями. Позначені як <span class="tag optional">Можна приховати</span> колонки потрібно виключити з PDF для профільних предметів.</p>
+      <div id="columnsContainer"></div>
+      <div class="btn-row">
+        <button class="secondary no-print" onclick="goToStep(1)">← Назад</button>
+        <button onclick="goToStep(3)">Далі: Запис тем →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="card" id="step3">
+      <h2>3. Оформлення тем (Права сторінка журналу) <span>Формат</span></h2>
+      <div class="note">📌 Згідно з вимогою: після назви теми ставиться <strong>крапка</strong>, потім кількість годин <strong>без дужок</strong>.<br>Приклад: <code>Категорійно-понятійний апарат. 2 год.</code></div>
+      
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <input type="text" id="topicName" placeholder="Назва теми (без крапки)..." style="flex:2;">
+        <input type="number" id="topicHours" placeholder="Кількість годин" min="1" max="20" style="flex:1;">
+      </div>
+      <div id="topicFeedback" style="height:24px; font-size:0.9rem; margin-bottom:10px; font-weight: 500;"></div>
+      <button id="addTopicBtn">✅ Додати запис</button>
+      
+      <ul class="topic-list" id="topicPreview"></ul>
+      <div style="margin-top:10px; text-align:right;">
+        <button class="secondary no-print" style="font-size:0.9rem;" onclick="clearTopics()">Очистити список</button>
+      </div>
+      <div class="btn-row">
+        <button class="secondary no-print" onclick="goToStep(2)">← Назад</button>
+        <button onclick="goToStep(4)">Далі: Підготовка PDF →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="card" id="step4">
+      <h2>4. Підготовка до експорту в PDF <span>Критично</span></h2>
+      <div class="warning">⚠️ <strong>УВАГА:</strong> Система Human має технічну особливість. Колонки не видаляються з PDF після першого натискання. Обов'язково виконайте алгоритм двічі з проміжним оновленням сторінки.</div>
+      
+      <ul class="checklist" id="pdfChecklist">
+        <li><input type="checkbox" id="chk1"><label for="chk1">Відкрито журнал у режимі перегляду оцінок</label></li>
+        <li><input type="checkbox" id="chk2"><label for="chk2">Знайдено зайву колонку (І/ІІ семестр, Річна, Семестрова)</label></li>
+        <li><input type="checkbox" id="chk3"><label for="chk3">Натиснуто <code>...</code> над колонкою → обрано <strong>«Приховати в pdf»</strong></label></li>
+        <li><input type="checkbox" id="chk4"><label for="chk4">🔄 Оновлено сторінку (F5 або Ctrl+R)</label></li>
+        <li><input type="checkbox" id="chk5"><label for="chk5">🔁 <strong>ПОВТОРНО</strong> натиснуто «Приховати в pdf»</label></li>
+        <li><input type="checkbox" id="chk6"><label for="chk6">🔄 <strong>ПОВТОРНО</strong> оновлено сторінку (F5 або Ctrl+R)</label></li>
+        <li><input type="checkbox" id="chk7"><label for="chk7">Перевірено попередній перегляд PDF (колонки відсутні)</label></li>
+      </ul>
+
+      <div style="margin-top:20px; text-align:center;">
+        <button id="simulateExportBtn" class="secondary" onclick="simulateExport()" disabled>🖨️ Симулювати перевірку експорту</button>
+      </div>
+      <div id="exportResult" style="margin-top:15px; display:none;"></div>
+
+      <div class="btn-row">
+        <button class="secondary no-print" onclick="goToStep(3)">← Назад</button>
+        <button onclick="window.print()" class="success">📄 Зберегти інструкцію / Роздрукувати</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const subjectType = document.getElementById('subjectType');
+    const controlGroup = document.getElementById('controlGroup');
+    const controlType = document.getElementById('controlType');
+    const typeNote = document.getElementById('typeNote');
+    const next1 = document.getElementById('next1');
+    const columnsContainer = document.getElementById('columnsContainer');
+    const topicName = document.getElementById('topicName');
+    const topicHours = document.getElementById('topicHours');
+    const addTopicBtn = document.getElementById('addTopicBtn');
+    const topicPreview = document.getElementById('topicPreview');
+    const topicFeedback = document.getElementById('topicFeedback');
+    const pdfChecklist = document.getElementById('pdfChecklist');
+    const exportResult = document.getElementById('exportResult');
+
+    let currentStep = 1;
+
+    function goToStep(step) {
+      if (step === 2 && !subjectType.value) return;
+      if (step === 2 && subjectType.value === 'profile' && !controlType.value) return;
+      
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.getElementById(`step${step}`).classList.add('active');
+      document.querySelectorAll('.step').forEach(s => {
+        const n = parseInt(s.dataset.step);
+        s.classList.toggle('active', n === step);
+        s.classList.toggle('completed', n < step);
+      });
+      currentStep = step;
+      if (step === 2) generateColumns();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    subjectType.addEventListener('change', () => {
+      controlGroup.style.display = subjectType.value === 'profile' ? 'block' : 'none';
+      controlType.value = '';
+      updateTypeNote();
+      validateStep1();
+    });
+    controlType.addEventListener('change', () => { updateTypeNote(); validateStep1(); });
+
+    function updateTypeNote() {
+      const t = subjectType.value;
+      const c = controlType.value;
+      let html = '';
+      if (t === 'general') html = '📚 Для загальноосвітніх предметів діє шкільна структура. Семестрові та Річна оцінки виставляються автоматично при прогортанні до червня. Створювати колонку «Семестрова» <strong>не потрібно</strong>!';
+      else if (t === 'profile' && c) html = `🎓 Для профільних дисциплін (форма: ${c}) структура визначається робочою програмою. Зазвичай колонки «І семестр», «Річна» та «Семестрова» є зайвими для офіційного друку.`;
+      typeNote.innerHTML = html;
+      typeNote.style.display = html ? 'block' : 'none';
+    }
+
+    function validateStep1() {
+      next1.disabled = !(subjectType.value && (subjectType.value === 'general' || controlType.value));
+    }
+
+    function generateColumns() {
+      const t = subjectType.value;
+      const c = controlType.value;
+      let cols = [];
+
+      if (t === 'general') {
+        cols = [
+          { name: 'Тематична', type: 'req', note: 'Виставляється після вивчення теми' },
+          { name: 'І семестр', type: 'opt', note: '' },
+          { name: 'Скоригована (І сем.)', type: 'opt', note: 'За потреби' },
+          { name: 'ІІ семестр', type: 'opt', note: '' },
+          { name: 'Скоригована (ІІ сем.)', type: 'opt', note: 'За потреби' },
+          { name: 'Річна', type: 'opt', note: 'Автоматично при прогортанні до червня' }
+        ];
+      } else {
+        switch(c) {
+          case 'zaklik': cols = [
+            { name: 'Поточні оцінки', type: 'req', note: '' },
+            { name: 'Тематична / Модуль', type: 'req', note: '' },
+            { name: 'І / ІІ семестр', type: 'opt', note: 'Залежно від періоду' },
+            { name: 'Залік', type: 'req', note: '«Зараховано» / «Незараховано»' },
+            { name: 'Перескладання', type: 'opt', note: 'За потреби' },
+            { name: 'Скоригована', type: 'opt', note: 'Фінальний варіант' }
+          ]; break;
+          case 'dif': cols = [
+            { name: 'Поточні оцінки', type: 'req', note: '' },
+            { name: 'Тема / Модуль', type: 'req', note: '' },
+            { name: 'Диференційований залік', type: 'req', note: '' }
+          ]; break;
+          case 'exam': cols = [
+            { name: 'Поточні оцінки', type: 'req', note: '' },
+            { name: 'Тематична / Модуль', type: 'req', note: '' },
+            { name: 'Семестрова (допуск)', type: 'opt', note: 'Якщо передбачено' },
+            { name: 'Іспит', type: 'req', note: '' },
+            { name: 'Підсумкова / Екзаменаційна', type: 'req', note: '' }
+          ]; break;
+          case 'practice': cols = [
+            { name: 'Поточні (щоденні)', type: 'req', note: 'За кожен день практики' },
+            { name: 'Диф. залік / Залік', type: 'req', note: 'Згідно з програмою' }
+          ]; break;
+        }
+      }
+
+      let html = `<table><thead><tr><th>Колонка</th><th>Статус</th><th>Примітка</th></tr></thead><tbody>`;
+      cols.forEach(col => {
+        const tagClass = col.type === 'req' ? 'required' : 'optional';
+        const tagText = col.type === 'req' ? 'Обов\'язкова' : 'Можна приховати';
+        html += `<tr><td><strong>${col.name}</strong></td><td><span class="tag ${tagClass}">${tagText}</span></td><td style="color:var(--text-light)">${col.note}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+
+      if (t === 'general') {
+        html += `<div class="note" style="margin-top:15px;">💡 <strong>Пам'ятайте:</strong> Для виставлення Семестрових та Річної оцінок достатньо прогорнути журнал до червня. Окремо створювати колонку «Семестрова» <strong>ЗАБОРОНЕНО</strong>!</div>`;
+      }
+      columnsContainer.innerHTML = html;
+    }
+
+    // Topics Logic (UPDATED FORMAT)
+    topicName.addEventListener('input', validateTopic);
+    topicHours.addEventListener('input', validateTopic);
+
+    function validateTopic() {
+      const n = topicName.value.trim();
+      const h = topicHours.value.trim();
+      if (!n || !h) { topicFeedback.textContent = ''; return; }
+      
+      const cleanName = n.replace(/[.]+$/, '').trim();
+      const formatted = `${cleanName}. ${h} год.`;
+      topicFeedback.innerHTML = `<span style="color:var(--success)">✅ Буде записано: <code>${formatted}</code></span>`;
+    }
+
+    addTopicBtn.addEventListener('click', () => {
+      const n = topicName.value.trim();
+      const h = topicHours.value.trim();
+      if (!n || !h) return alert('Введіть назву та кількість годин.');
+      
+      const cleanName = n.replace(/[.]+$/, '').trim();
+      const finalFormat = `${cleanName}. ${h} год.`;
+      
+      const li = document.createElement('li');
+      li.className = 'topic-item';
+      li.innerHTML = `<span>${finalFormat}</span> <button class="del-btn" onclick="this.parentElement.remove()">✕</button>`;
+      topicPreview.prepend(li);
+      topicName.value = '';
+      topicHours.value = '';
+      topicFeedback.textContent = '';
+    });
+
+    function clearTopics() { topicPreview.innerHTML = ''; topicFeedback.textContent = ''; }
+
+    // PDF Checklist
+    pdfChecklist.addEventListener('change', () => {
+      const allChecked = Array.from(pdfChecklist.querySelectorAll('input')).every(i => i.checked);
+      const btn = document.getElementById('simulateExportBtn');
+      btn.disabled = !allChecked;
+      btn.style.background = allChecked ? 'var(--primary)' : 'var(--text-light)';
+    });
+
+    function simulateExport() {
+      exportResult.style.display = 'block';
+      exportResult.className = 'success';
+      exportResult.innerHTML = `
+        <strong>✅ Результат перевірки:</strong>
+        <p style="margin-top:8px;">Якщо чек-лист виконано повністю, у PDF-файлі відобразяться лише ті колонки, що відповідають робочій програмі. Зайві «І семестр», «Річна» та «Семестрова» не потраплять у друкований вигляд.</p>
+        <p style="margin-top:8px; font-size:0.9rem;">📌 Рекомендація: завжди робіть тестовий експорт у PDF перед друком офіційних примірників для кафедри/деканату.</p>
+      `;
+    }
+  </script>
+</body>
+</html>
